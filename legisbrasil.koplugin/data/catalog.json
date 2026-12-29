@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "catalog_version": "0.2.3",
+  "coverage": {
+    "federal": "partial_demo_and_downloader_ready",
+    "state": "not_populated",
+    "district": "not_populated",
+    "municipal": "not_populated"
+  },
+  "norms": [
+    {
+      "id": "br:cf:1988",
+      "slug": "constituicao_federal",
+      "short_title": "Constituição Federal",
+      "title": "Constituição da República Federativa do Brasil de 1988",
+      "document_type": "Constituição",
+      "number": "CF/1988",
+      "year": 1988,
+      "jurisdiction": {
+        "level": "federal",
+        "state": null,
+        "municipality": null,
+        "ibge_code": null
+      },
+      "effective_status": "unknown",
+      "source": {
+        "publisher": "Presidência da República — Portal da Legislação",
+        "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm"
+      },
+      "articles": [
+        {
+          "number": "1",
+          "label": "Art. 1º — Princípios fundamentais",
+          "section": "TÍTULO I — Dos Princípios Fundamentais",
+          "text": "A República Federativa do Brasil, formada pela união indissolúvel dos Estados e Municípios e do Distrito Federal, constitui-se em Estado Democrático de Direito e tem como fundamentos:\n\nI - a soberania;\nII - a cidadania;\nIII - a dignidade da pessoa humana;\nIV - os valores sociais do trabalho e da livre iniciativa;\nV - o pluralismo político.\n\nParágrafo único. Todo o poder emana do povo, que o exerce por meio de representantes eleitos ou diretamente, nos termos desta Constituição.",
+          "education": {
+            "summary": "O art. 1º define o Brasil como uma República Federativa (Estado Democrático de Direito) e lista os 5 fundamentos do Estado (mnemônico SO-CI-DI-VA-PLU).",
+            "points": [
+              {
+                "title": "Regra Geral (Forma de Estado e Governo)",
+                "text": "Forma de Estado: Federação (união indissolúvel de União, Estados, DF e Municípios). Forma de Governo: República."
+              },
+              {
+                "title": "5 Fundamentos (SO-CI-DI-VA-PLU)",
+                "text": "Soberania; Cidadania; Dignidade da pessoa humana; Valores sociais do trabalho e da livre iniciativa; Pluralismo político."
+              },
+              {
+                "title": "Pegadinha de Prova",
+                "text": "Não confunda fundamentos (art. 1º) com objetivos fundamentais (art. 3º — verbos no infinitivo: construir, garantir, erradicar, promover)."
+              }
+            ],
+            "examples": [
+              {
+                "title": "Dignidade na prática judicial",
+                "scenario": "Um cidadão sem recursos precisa de tratamento médico essencial negado administrativamente.",
+                "application": "O Judiciário aplica o fundamento da dignidade da pessoa humana (art. 1º, III) combinado com o direito à saúde para assegurar o mínimo existencial."
+              }
+            ],
+            "questions": [
+              {
+                "question": "Segundo o parágrafo único do art. 1º, de quem emana todo o poder e como ele é exercido?",
+                "answer": "Todo o poder emana do povo, que o exerce por meio de representantes eleitos (democracia indireta) ou diretamente (plebiscito, referendo e iniciativa popular), nos termos da Constituição."
+              },
+              {
+                "question": "A forma federativa brasileira admite o direito de secessão (separação) de um Estado-membro?",
+                "answer": "Não. O caput do art. 1º estabelece expressamente que a República Federativa do Brasil é formada pela união indissolúvel dos Estados, Municípios e do Distrito Federal."
+              }
+            ]
+          }
+        },
+        {
+          "number": "2",
+          "label": "Art. 2º — Separação dos Poderes",
+          "section": "TÍTULO I — Dos Princípios Fundamentais",
+          "text": "São Poderes da União, independentes e harmônicos entre si, o Legislativo, o Executivo e o Judiciário."
+        },
+        {
+          "number": "3",
+          "label": "Art. 3º — Objetivos fundamentais",
+          "section": "TÍTULO I — Dos Princípios Fundamentais",
+          "text": "Constituem objetivos fundamentais da República Federativa do Brasil:\n\nI - construir uma sociedade livre, justa e solidária;\nII - garantir o desenvolvimento nacional;\nIII - erradicar a pobreza e a marginalização e reduzir as desigualdades sociais e regionais;\nIV - promover o bem de todos, sem preconceitos de origem, raça, sexo, cor, idade e quaisquer outras formas de discriminação."
+        },
+        {
+          "number": "4",
+          "label": "Art. 4º — Relações internacionais",
+          "section": "TÍTULO I — Dos Princípios Fundamentais",
+          "text": "A República Federativa do Brasil rege-se nas suas relações internacionais pelos seguintes princípios:\n\nI - independência nacional;\nII - prevalência dos direitos humanos;\nIII - autodeterminação dos povos;\nIV - não-intervenção;\nV - igualdade entre os Estados;\nVI - defesa da paz;\nVII - solução pacífica dos conflitos;\nVIII - repúdio ao terrorismo e ao racismo;\nIX - cooperação entre os povos para o progresso da humanidade;\nX - concessão de asilo político.\n\nParágrafo único. A República Federativa do Brasil buscará a integração econômica, política, social e cultural dos povos da América Latina, visando à formação de uma comunidade latino-americana de nações."
+        },
+        {
+          "number": "5",
+          "label": "Art. 5º — Direitos e garantias fundamentais (caput e incisos I a V)",
+          "section": "TÍTULO II — Dos Direitos e Garantias Fundamentais",
+          "text": "Todos são iguais perante a lei, sem distinção de qualquer natureza, garantindo-se aos brasileiros e aos estrangeiros residentes no País a inviolabilidade do direito à vida, à liberdade, à igualdade, à segurança e à propriedade, nos termos seguintes:\n\nI - homens e mulheres são iguais em direitos e obrigações, nos termos desta Constituição;\nII - ninguém será obrigado a fazer ou deixar de fazer alguma coisa senão em virtude de lei;\nIII - ninguém será submetido a tortura nem a tratamento desumano ou degradante;\nIV - é livre a manifestação do pensamento, sendo vedado o anonimato;\nV - é assegurado o direito de resposta, proporcional ao agravo, além da indenização por dano material, moral ou à imagem.\n\nATENÇÃO: este registro é um trecho demonstrativo do art. 5º, não contém todos os incisos. Use o LegisBrasil Downloader no Windows para importar a Constituição integral."
+        },
+        {
+          "number": "6",
+          "label": "Art. 6º — Direitos sociais",
+          "section": "TÍTULO II — Dos Direitos e Garantias Fundamentais",
+          "text": "São direitos sociais a educação, a saúde, a alimentação, o trabalho, a moradia, o transporte, o lazer, a segurança, a previdência social, a proteção à maternidade e à infância, a assistência aos desamparados, na forma desta Constituição."
+        },
+        {
+          "number": "7",
+          "label": "Art. 7º — Direitos dos trabalhadores",
+          "section": "TÍTULO II — Dos Direitos e Garantias Fundamentais",
+          "text": "São direitos dos trabalhadores urbanos e rurais, além de outros que visem à melhoria de sua condição social:"
+        }
+      ]
+    },
+    {
+      "id": "br:cc:2002",
+      "slug": "codigo_civil",
+      "short_title": "Código Civil",
+      "title": "Código Civil — Lei nº 10.406, de 10 de janeiro de 2002",
+      "document_type": "Lei Ordinária",
+      "number": "10406",
+      "year": 2002,
+      "jurisdiction": { "level": "federal" },
+      "effective_status": "in_force",
+      "source": {
+        "publisher": "Presidência da República — Portal da Legislação",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm"
+      }
+    },
+    {
+      "id": "br:cp:1940",
+      "slug": "codigo_penal",
+      "short_title": "Código Penal",
+      "title": "Código Penal — Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+      "document_type": "Decreto-Lei",
+      "number": "2848",
+      "year": 1940,
+      "jurisdiction": { "level": "federal" },
+      "effective_status": "in_force",
+      "source": {
+        "publisher": "Presidência da República — Portal da Legislação",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm"
+      }
+    },
+    {
+      "id": "br:cpc:2015",
+      "slug": "codigo_processo_civil",
+      "short_title": "Processo Civil",
+      "title": "Código de Processo Civil — Lei nº 13.105, de 16 de março de 2015",
+      "document_type": "Lei Ordinária",
+      "number": "13105",
+      "year": 2015,
+      "jurisdiction": { "level": "federal" },
+      "effective_status": "in_force",
+      "source": {
+        "publisher": "Presidência da República — Portal da Legislação",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105.htm"
+      }
+    },
+    {
+      "id": "br:cpp:1941",
+      "slug": "codigo_processo_penal",
+      "short_title": "Processo Penal",
+      "title": "Código de Processo Penal — Decreto-Lei nº 3.689, de 3 de outubro de 1941",
+      "document_type": "Decreto-Lei",
+      "number": "3689",
+      "year": 1941,
+      "jurisdiction": { "level": "federal" },
+      "effective_status": "in_force",
+      "source": {
+        "publisher": "Presidência da República — Portal da Legislação",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm"
+      }
+    },
+    {
+      "id": "br:cdc:1990",
+      "slug": "cdc",
+      "short_title": "CDC",
+      "title": "Código de Defesa do Consumidor — Lei nº 8.078, de 11 de setembro de 1990",
+      "document_type": "Lei Ordinária",
+      "number": "8078",
+      "year": 1990,
+      "jurisdiction": { "level": "federal" },
+      "effective_status": "in_force",
+      "source": {
+        "publisher": "Presidência da República — Portal da Legislação",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm"
+      }
+    },
+    {
+      "id": "br:ctb:1997",
+      "slug": "codigo_transito",
+      "short_title": "Código de Trânsito",
+      "title": "Código de Trânsito Brasileiro — Lei nº 9.503, de 23 de setembro de 1997",
+      "document_type": "Lei Ordinária",
+      "number": "9503",
+      "year": 1997,
+      "jurisdiction": { "level": "federal" },
+      "effective_status": "in_force",
+      "source": {
+        "publisher": "Presidência da República — Portal da Legislação",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm"
+      }
+    },
+    {
+      "id": "br:clt:1943",
+      "slug": "clt",
+      "short_title": "CLT",
+      "title": "Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452, de 1º de maio de 1943",
+      "document_type": "Decreto-Lei",
+      "number": "5452",
+      "year": 1943,
+      "jurisdiction": { "level": "federal" },
+      "effective_status": "in_force",
+      "source": {
+        "publisher": "Presidência da República — Portal da Legislação",
+        "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm"
+      }
+    }
+  ]
+}
