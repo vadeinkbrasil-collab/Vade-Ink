@@ -207,9 +207,9 @@ local function matchArticleStart(block)
     rest = rest:gsub("^o$", "")
 
     rest = rest:gsub("^\226\128\147", "-") -- travessão en-dash UTF-8
-    -- Letra opcional após hífen/travessão sem espaço (ex.: -A, -B)
+    -- Letra opcional após hífen/travessão sem espaço (ex.: -A, -B), seguida de separador ASCII/fim
     local letter = nil
-    local maybe_letter, remainder = rest:match("^%-([A-Z][A-Z]?)([^%a].*)$")
+    local maybe_letter, remainder = rest:match("^%-([A-Z][A-Z]?)([%s%.%-:;,%(/].*)$")
     if not maybe_letter then
         maybe_letter = rest:match("^%-([A-Z][A-Z]?)$")
         remainder = ""
@@ -245,11 +245,11 @@ function Parser.parsePlanaltoHtml(raw_html, content_type)
 
     -- Remove blocos ignorados (scripts, estilos, texto riscado/revogado)
     for idx, tag in ipairs({ "script", "style", "strike", "del" }) do
-        html = html:gsub("<" .. tag .. "[%s>].-</" .. tag .. "%s*>", " ")
-        html = html:gsub("<" .. tag .. ">.-</" .. tag .. ">", " ")
+        html = html:gsub("<" .. tag .. "%s[^>]*>.-</" .. tag .. "%s*>", " ")
+        html = html:gsub("<" .. tag .. ">.-</" .. tag .. "%s*>", " ")
     end
-    html = html:gsub("<s[%s>].-</s%s*>", " ")
-    html = html:gsub("<s>.-</s>", " ")
+    html = html:gsub("<s%s[^>]*>.-</s%s*>", " ")
+    html = html:gsub("<s>.-</s%s*>", " ")
 
     -- Converte <br> em quebra de linha real
     html = html:gsub("<br%s*/?>", "\n")
@@ -258,7 +258,7 @@ function Parser.parsePlanaltoHtml(raw_html, content_type)
     -- Marca blocos HTML com sentinela \1
     local BLOCK_SEP = "\1"
     for idx, tag in ipairs({ "p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "blockquote" }) do
-        html = html:gsub("</?" .. tag .. "[%s>][^>]*>", BLOCK_SEP)
+        html = html:gsub("</?" .. tag .. "%s[^>]*>", BLOCK_SEP)
         html = html:gsub("</?" .. tag .. ">", BLOCK_SEP)
     end
 
@@ -304,6 +304,26 @@ function Parser.parsePlanaltoHtml(raw_html, content_type)
                 local clean_digits = raw_digits:gsub("%.", "")
                 local base_number = letter and (clean_digits .. "-" .. letter) or clean_digits
                 local number = in_adct and (base_number .. "-ADCT") or base_number
+
+                if base_number == "1" and not in_adct and #articles >= 1 and #articles <= 3 then
+                    local all_digits = true
+                    for p_idx, pre_art in ipairs(articles) do
+                        if not tostring(pre_art.number):match("^%d+$") then
+                            all_digits = false
+                            break
+                        end
+                    end
+                    if all_digits then
+                        for p_idx, pre_art in ipairs(articles) do
+                            local old_num = tostring(pre_art.number)
+                            seen_numbers[old_num] = nil
+                            local new_num = "DECRETO-" .. old_num
+                            pre_art.number = new_num
+                            pre_art.label = "Decreto — " .. tostring(pre_art.label)
+                            seen_numbers[new_num] = true
+                        end
+                    end
+                end
 
                 if seen_numbers[number] then
                     local suffix_idx = 2
