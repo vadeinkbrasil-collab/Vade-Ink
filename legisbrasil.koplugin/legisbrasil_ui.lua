@@ -221,7 +221,11 @@ function HomeScreen:buildLayout()
             if norm then
                 local code = normGridCode(norm)
                 if norm._article_count > 0 then
-                    label = code
+                    if (norm._study_count or 0) > 0 then
+                        label = string.format(_("%s\n%d art. · %d est."), code, norm._article_count, norm._study_count)
+                    else
+                        label = string.format(_("%s\n%d art."), code, norm._article_count)
+                    end
                 else
                     label = code .. "\n(" .. _("baixar") .. ")"
                 end
@@ -233,7 +237,7 @@ function HomeScreen:buildLayout()
                 width = grid_w,
                 height = grid_h,
                 bordersize = border_std,
-                font_size = 20,
+                font_size = 18,
                 bold = true,
                 callback = function()
                     if norm then
@@ -490,8 +494,8 @@ function KeypadScreen:buildLayout()
         },
     }
 
-    -- Barra de Sugestões travada em 1024 × 76 (4 botões de 244 × 76 com 16px de vão)
-    -- Fica vazia antes da digitação para manter o teclado fixo e sem artigos prévios.
+    -- Barra de Sugestões travada em 1024 × 76:
+    -- Antes da digitação exibe apenas atalhos de navegação da lei (Sumário / Estudo / Buscar), sem listar artigos.
     local sug_h = pxH(76)
     local sug_w = math.floor((content_w - (gap * 3)) / 4)
     local sug_row = HorizontalGroup:new{ align = "center" }
@@ -541,6 +545,47 @@ function KeypadScreen:buildLayout()
                 })
             end
         end
+    else
+        has_suggestions = true
+        local nav_w = math.floor((content_w - pxW(34)) / 3)
+        local nav_gap = math.floor((content_w - (nav_w * 3)) / 2)
+        local study_count = tonumber(norm._study_count) or 0
+        table.insert(sug_row, Widgets.makeOutlineButton{
+            text = _("Sumário"),
+            width = nav_w,
+            height = sug_h,
+            bordersize = border_std,
+            font_size = 17,
+            bold = true,
+            callback = function()
+                ui:openSectionsMenu(norm)
+            end,
+        })
+        table.insert(sug_row, HorizontalSpan:new{ width = nav_gap })
+        table.insert(sug_row, Widgets.makeOutlineButton{
+            text = string.format(_("Estudo (%d)"), study_count),
+            width = nav_w,
+            height = sug_h,
+            bordersize = border_std,
+            font_size = 17,
+            bold = true,
+            enabled = study_count > 0,
+            callback = function()
+                ui:openStudyArticlesMenu(norm)
+            end,
+        })
+        table.insert(sug_row, HorizontalSpan:new{ width = nav_gap })
+        table.insert(sug_row, Widgets.makeOutlineButton{
+            text = _("Buscar na lei"),
+            width = nav_w,
+            height = sug_h,
+            bordersize = border_std,
+            font_size = 17,
+            bold = true,
+            callback = function()
+                ui:showSearch(norm)
+            end,
+        })
     end
 
     local suggestion_slot
@@ -690,21 +735,81 @@ function ReaderScreen:buildLayout()
     local section = asText(article.section)
     local breadcrumb_text
     if section ~= "" then
-        breadcrumb_text = Storage.shortText(section, 38) .. " • " .. statusTextPt(norm.effective_status)
+        breadcrumb_text = Storage.shortText(section, 30) .. " • " .. statusTextPt(norm.effective_status)
     else
-        breadcrumb_text = Storage.shortText(asText(norm.title, normShortName(norm)), 38) .. " • " .. statusTextPt(norm.effective_status)
+        breadcrumb_text = Storage.shortText(asText(norm.title, normShortName(norm)), 30) .. " • " .. statusTextPt(norm.effective_status)
     end
-    local breadcrumb = Widgets.makeSectionBanner(breadcrumb_text, content_w, pxH(54), 15)
+    local tool_h = pxH(54)
+    local tool_gap = pxW(8)
+    local font_btn_w = pxW(72)
+    local note_btn_w = pxW(140)
+    local banner_w = math.max(200, content_w - (font_btn_w * 2) - note_btn_w - (tool_gap * 3))
+    local note_text = storage:getNote(norm.id, number)
+    local has_note = note_text ~= ""
+
+    local breadcrumb = HorizontalGroup:new{
+        align = "center",
+        Widgets.makeOutlineButton{
+            text = "A-",
+            width = font_btn_w,
+            height = tool_h,
+            bordersize = border_std,
+            font_size = 15,
+            bold = true,
+            enabled = (storage.reader_font_size or 23) > 17,
+            callback = function()
+                storage:adjustReaderFontSize(-2)
+                self:redraw()
+            end,
+        },
+        HorizontalSpan:new{ width = tool_gap },
+        Widgets.makeOutlineButton{
+            text = "A+",
+            width = font_btn_w,
+            height = tool_h,
+            bordersize = border_std,
+            font_size = 15,
+            bold = true,
+            enabled = (storage.reader_font_size or 23) < 31,
+            callback = function()
+                storage:adjustReaderFontSize(2)
+                self:redraw()
+            end,
+        },
+        HorizontalSpan:new{ width = tool_gap },
+        Widgets.makeSectionBanner(breadcrumb_text, banner_w, tool_h, 14),
+        HorizontalSpan:new{ width = tool_gap },
+        Widgets.makeCardButton{
+            text = has_note and _("Nota ★") or _("Nota"),
+            width = note_btn_w,
+            height = tool_h,
+            bordersize = border_std,
+            font_size = 15,
+            bold = true,
+            inverted = has_note,
+            callback = function()
+                ui:promptArticleNote(norm, article, function()
+                    self:redraw()
+                end)
+            end,
+        },
+    }
 
     local source = type(norm.source) == "table" and norm.source or {}
     local body_parts = {
         asText(article.label, "Art. " .. number),
         "",
         asText(article.text, _("Texto não disponível no acervo local.")),
-        "",
-        "———",
-        _("Fonte oficial: ") .. asText(source.publisher, _("Portal oficial")),
     }
+    if has_note then
+        table.insert(body_parts, "")
+        table.insert(body_parts, "———")
+        table.insert(body_parts, _("MINHA ANOTAÇÃO:"))
+        table.insert(body_parts, note_text)
+    end
+    table.insert(body_parts, "")
+    table.insert(body_parts, "———")
+    table.insert(body_parts, _("Fonte oficial: ") .. asText(source.publisher, _("Portal oficial")))
     if asText(source.url) ~= "" then
         table.insert(body_parts, asText(source.url))
     end
@@ -794,7 +899,7 @@ function ReaderScreen:buildLayout()
 
     local scroll_text = ScrollTextWidget:new{
         text = table.concat(body_parts, "\n"),
-        face = Font:getFace("cfont", 23),
+        face = Font:getFace("cfont", storage.reader_font_size or 23),
         width = content_w,
         height = scroll_h,
         dialog = self,
@@ -920,11 +1025,34 @@ function StudyScreen:buildLayout()
     local number = Storage.getArticleNumber(article)
     local is_fav = storage:isFavorite(norm.id, number)
     local edu = Storage.getEducation(article) or {}
+    local study_font = math.max(16, (storage.reader_font_size or 23) - 2)
+    local summary_font = math.max(15, study_font - 2)
 
     local found_art, art_idx = storage:findArticle(norm, number)
     local articles = type(norm.articles) == "table" and norm.articles or {}
-    local prev_art = (art_idx and art_idx > 1) and articles[art_idx - 1] or nil
-    local next_art = (art_idx and art_idx < #articles) and articles[art_idx + 1] or nil
+    local study_articles = storage:getStudyArticles(norm)
+    local study_idx = nil
+    for s_idx, s_art in ipairs(study_articles) do
+        if Storage.getArticleNumber(s_art) == number then
+            study_idx = s_idx
+            break
+        end
+    end
+
+    local use_study_nav = (#study_articles > 0 and study_idx ~= nil)
+    local prev_art, next_art
+    if use_study_nav then
+        prev_art = (study_idx > 1) and study_articles[study_idx - 1] or nil
+        next_art = (study_idx < #study_articles) and study_articles[study_idx + 1] or nil
+    else
+        prev_art = (art_idx and art_idx > 1) and articles[art_idx - 1] or nil
+        next_art = (art_idx and art_idx < #articles) and articles[art_idx + 1] or nil
+    end
+
+    local header_title = _("Estudo • ") .. normGridCode(norm) .. " Art. " .. number
+    if use_study_nav then
+        header_title = header_title .. string.format(" (%d/%d)", study_idx, #study_articles)
+    end
 
     -- 1. Cabeçalho (1072 × 110)
     local header = Widgets.makeHeaderBar{
@@ -934,8 +1062,8 @@ function StudyScreen:buildLayout()
         left_callback = function()
             self:onClose()
         end,
-        title = _("Estudo • ") .. normGridCode(norm) .. " Art. " .. number,
-        title_size = 21,
+        title = header_title,
+        title_size = 20,
         extra_right_text = is_fav and "★" or "☆",
         extra_right_callback = function()
             storage:toggleFavorite(norm, article)
@@ -1011,10 +1139,12 @@ function StudyScreen:buildLayout()
     local avail_h = math.max(300, screen_h - top_fixed_h - bot_fixed_h)
 
     local function buildArticleNavFooter()
+        local prev_lbl = use_study_nav and _("◀ Estudo Anterior") or _("◀ Artigo Anterior")
+        local next_lbl = use_study_nav and _("Próximo Estudo ▶") or _("Próximo Artigo ▶")
         return HorizontalGroup:new{
             align = "center",
             Widgets.makeOutlineButton{
-                text = _("◀ Artigo Anterior"),
+                text = prev_lbl,
                 width = footer_w,
                 height = footer_h,
                 bordersize = border_std,
@@ -1025,7 +1155,7 @@ function StudyScreen:buildLayout()
             },
             HorizontalSpan:new{ width = gap },
             Widgets.makeOutlineButton{
-                text = _("Próximo Artigo ▶"),
+                text = next_lbl,
                 width = footer_w,
                 height = footer_h,
                 bordersize = border_std,
@@ -1052,7 +1182,7 @@ function StudyScreen:buildLayout()
         local pad_box = pxW(20)
         local summary_widget = TextBoxWidget:new{
             text = _("EM RESUMO: ") .. summary_text,
-            face = Font:getFace("cfont", 19),
+            face = Font:getFace("cfont", summary_font),
             width = content_w - (pad_box * 2) - (border_std * 2),
             alignment = "left",
             fgcolor = Blitbuffer.COLOR_BLACK,
@@ -1072,7 +1202,7 @@ function StudyScreen:buildLayout()
         local details_h = math.max(180, avail_h - summary_card:getSize().h - gap_v)
         local details_scroll = ScrollTextWidget:new{
             text = formatExplanationDetails(edu),
-            face = Font:getFace("cfont", 21),
+            face = Font:getFace("cfont", study_font),
             width = content_w,
             height = details_h,
             dialog = self,
@@ -1087,7 +1217,7 @@ function StudyScreen:buildLayout()
     elseif self.active_tab == "example" then
         local examples_scroll = ScrollTextWidget:new{
             text = formatExamplesText(edu),
-            face = Font:getFace("cfont", 21),
+            face = Font:getFace("cfont", study_font),
             width = content_w,
             height = avail_h,
             dialog = self,
@@ -1572,10 +1702,127 @@ function UI:openLibraryMenu()
     }
 end
 
-function UI:showSearch()
+function UI:openSectionsMenu(norm)
+    local sections = self.storage:getNormSections(norm)
+    local items = {}
+    local menu_ref
+
+    if #sections == 0 then
+        table.insert(items, {
+            text = _("Nenhum capítulo ou título indexado para esta norma."),
+            mandatory = _("Sem sumário"),
+            callback = function() end,
+        })
+    else
+        for idx, sec in ipairs(sections) do
+            local first_art = sec.first_article
+            local first_num = Storage.getArticleNumber(first_art)
+            table.insert(items, {
+                text = Storage.shortText(sec.title, 72),
+                mandatory = string.format(_("Art. %s (%d art.)"), first_num, sec.count or 1),
+                callback = function()
+                    if menu_ref then menu_ref:onCloseAllMenus() end
+                    self:openReader(norm, first_art, _("< Sumário"))
+                end,
+            })
+        end
+    end
+
+    table.insert(items, {
+        text = _("← Voltar"),
+        callback = function()
+            if menu_ref then menu_ref:onCloseAllMenus() end
+        end,
+    })
+
+    menu_ref = self:openFullMenu{
+        title = normGridCode(norm) .. " · " .. _("Sumário"),
+        subtitle = string.format(_("%d seções / títulos em %s"), #sections, normShortName(norm)),
+        items = items,
+    }
+end
+
+function UI:openStudyArticlesMenu(norm)
+    local list = self.storage:getStudyArticles(norm)
+    local items = {}
+    local menu_ref
+
+    if #list == 0 then
+        table.insert(items, {
+            text = _("Nenhum artigo com pacote de estudo instalado para esta lei."),
+            mandatory = _("0 art."),
+            callback = function() end,
+        })
+    else
+        for idx, article in ipairs(list) do
+            local num = Storage.getArticleNumber(article)
+            local edu = Storage.getEducation(article) or {}
+            local q_count = type(edu.questions) == "table" and #edu.questions or 0
+            local snippet = Storage.asText(edu.summary)
+            if snippet == "" then snippet = Storage.asText(article.text) end
+            table.insert(items, {
+                text = asText(article.label, "Art. " .. num) .. " — " .. Storage.shortText(snippet, 56),
+                mandatory = string.format(_("%d questão(ões)"), q_count),
+                callback = function()
+                    if menu_ref then menu_ref:onCloseAllMenus() end
+                    self:openStudy(norm, article, nil)
+                end,
+            })
+        end
+    end
+
+    table.insert(items, {
+        text = _("← Voltar"),
+        callback = function()
+            if menu_ref then menu_ref:onCloseAllMenus() end
+        end,
+    })
+
+    menu_ref = self:openFullMenu{
+        title = normGridCode(norm) .. " · " .. _("Artigos com Estudo"),
+        subtitle = string.format(_("%d artigo(s) com resumo, exemplo e fixação"), #list),
+        items = items,
+    }
+end
+
+function UI:promptArticleNote(norm, article, on_saved)
+    local number = Storage.getArticleNumber(article)
+    local current = self.storage:getNote(norm.id, number)
     local input_dialog
     input_dialog = InputDialog:new{
-        title = _("Buscar texto ou assunto"),
+        title = string.format(_("Nota pessoal • %s Art. %s"), normGridCode(norm), number),
+        input = current,
+        input_hint = _("Escreva seu lembrete (deixe vazio para apagar)..."),
+        buttons = {
+            {
+                {
+                    text = _("Cancelar"),
+                    callback = function()
+                        UIManager:close(input_dialog)
+                    end,
+                },
+                {
+                    text = _("Salvar"),
+                    callback = function()
+                        local val = asText(input_dialog:getInputText())
+                        UIManager:close(input_dialog)
+                        self.storage:setNote(norm.id, number, val)
+                        if on_saved then self:safeCall(on_saved) end
+                    end,
+                },
+            },
+        },
+    }
+    UIManager:show(input_dialog)
+end
+
+function UI:showSearch(norm_filter)
+    local input_dialog
+    local scope_title = norm_filter
+        and string.format(_("Buscar em %s"), normGridCode(norm_filter))
+        or _("Buscar texto ou assunto")
+    input_dialog = InputDialog:new{
+        title = scope_title,
         input = "",
         input_hint = _("Palavra, assunto, lei ou número de artigo..."),
         buttons = {
@@ -1592,7 +1839,7 @@ function UI:showSearch()
                         local query = asText(input_dialog:getInputText())
                         UIManager:close(input_dialog)
                         self:safeCall(function()
-                            self:openSearchResults(query)
+                            self:openSearchResults(query, norm_filter)
                         end)
                     end,
                 },
@@ -1602,8 +1849,9 @@ function UI:showSearch()
     UIManager:show(input_dialog)
 end
 
-function UI:openSearchResults(query)
-    local matches = self.storage:search(query, 60)
+function UI:openSearchResults(query, norm_filter)
+    local filter_id = norm_filter and norm_filter.id or nil
+    local matches = self.storage:search(query, 60, filter_id)
     local items = {}
     local menu_ref
 
@@ -1625,15 +1873,19 @@ function UI:openSearchResults(query)
         end
     end
     table.insert(items, {
-        text = _("← Voltar ao início"),
+        text = _("← Voltar"),
         callback = function()
             if menu_ref then menu_ref:onCloseAllMenus() end
         end,
     })
 
+    local subtitle = norm_filter
+        and string.format(_("%d resultado(s) em %s"), #matches, normShortName(norm_filter))
+        or string.format(_("%d resultado(s) no acervo local"), #matches)
+
     menu_ref = self:openFullMenu{
         title = string.format(_("Busca: \"%s\""), asText(query)),
-        subtitle = string.format(_("%d resultado(s) no acervo local"), #matches),
+        subtitle = subtitle,
         items = items,
     }
 end
@@ -1872,6 +2124,19 @@ function UI:openSettingsMenu()
                 mandatory = self.storage.confirm_exit and _("Sim") or _("Não"),
                 callback = function()
                     self.storage:setConfirmExit(not self.storage.confirm_exit)
+                    if menu_ref then
+                        menu_ref:switchItemTable(_("Ajustes"), buildItems(), -1)
+                    end
+                end,
+            },
+            {
+                text = _("Tamanho da fonte (Leitor e Estudo)"),
+                mandatory = tostring(self.storage.reader_font_size or 23) .. " pt",
+                callback = function()
+                    local cur = tonumber(self.storage.reader_font_size) or 23
+                    local nxt = cur + 2
+                    if nxt > 31 then nxt = 17 end
+                    self.storage:adjustReaderFontSize(nxt - cur)
                     if menu_ref then
                         menu_ref:switchItemTable(_("Ajustes"), buildItems(), -1)
                     end
@@ -2147,6 +2412,38 @@ function UI:openStudyPacksMenu()
             local menu_ref
             local items = {
                 {
+                    text = _("↻ Baixar / atualizar todos os pacotes"),
+                    mandatory = string.format(_("%d pacote(s)"), #(manifest.packs or {})),
+                    callback = function()
+                        local all_msg = InfoMessage:new{
+                            text = _("Sincronizando todos os pacotes de estudo do GitHub...\n\nAguarde."),
+                        }
+                        UIManager:show(all_msg)
+                        UIManager:scheduleIn(0.1, function()
+                            local ok_all, ok_res, res = pcall(Downloader.downloadAllStudyPacks, self.storage, false)
+                            UIManager:close(all_msg)
+                            if ok_all and ok_res then
+                                local msg = string.format(
+                                    _("Pacotes sincronizados!\n\nAtualizados/instalados: %d\nJá atualizados: %d\nFalhas: %d"),
+                                    res.updated or 0,
+                                    res.unchanged or 0,
+                                    #(res.failed or {})
+                                )
+                                if #(res.failed or {}) > 0 then
+                                    msg = msg .. "\n\n" .. table.concat(res.failed, "\n")
+                                end
+                                UIManager:show(InfoMessage:new{ text = msg })
+                                if menu_ref then menu_ref:onCloseAllMenus() end
+                                self:refreshHome()
+                            else
+                                UIManager:show(InfoMessage:new{
+                                    text = _("Erro ao sincronizar pacotes:\n\n") .. asText(ok_all and res or ok_res),
+                                })
+                            end
+                        end)
+                    end,
+                },
+                {
                     text = _("Alterar URL do repositório GitHub"),
                     mandatory = _("URL"),
                     callback = function()
@@ -2163,11 +2460,22 @@ function UI:openStudyPacksMenu()
                     local slug = asText(pack.slug)
                     local title = asText(pack.title, slug)
                     local pack_url = asText(pack.url)
+                    local remote_ver = tonumber(pack.version) or 1
+                    local remote_count = tonumber(pack.article_count) or 0
                     local norm = self.storage:findNormById(asText(pack.norm_id))
+                    local local_pack = norm and type(norm._study_pack) == "table" and norm._study_pack or nil
+                    local local_ver = local_pack and (tonumber(local_pack.version) or 1) or 0
                     local local_count = norm and (norm._study_count or 0) or 0
-                    local badge = local_count > 0
-                        and string.format(_("Instalado (%d art.)"), local_count)
-                        or string.format(_("Disponível (%d art.)"), tonumber(pack.article_count) or 0)
+                    local badge
+                    if local_pack then
+                        if remote_ver > local_ver or remote_count > local_count then
+                            badge = string.format(_("Atualizar v%d → v%d (%d art.)"), local_ver, remote_ver, remote_count)
+                        else
+                            badge = string.format(_("Instalado (%d art. · v%d)"), local_count, local_ver)
+                        end
+                    else
+                        badge = string.format(_("Disponível (%d art.)"), remote_count)
+                    end
                     table.insert(items, {
                         text = title,
                         mandatory = badge,
@@ -2182,11 +2490,13 @@ function UI:openStudyPacksMenu()
                                 if ok_p and ok_res then
                                     UIManager:show(InfoMessage:new{
                                         text = string.format(
-                                            _("Pacote de estudo instalado!\n\n%d artigo(s) com explicação/estudo."),
-                                            res.article_count or 0
+                                            _("Pacote de estudo instalado!\n\n%d artigo(s) com explicação/estudo (v%d)."),
+                                            res.article_count or 0,
+                                            res.version or 1
                                         ),
                                     })
                                     if menu_ref then menu_ref:onCloseAllMenus() end
+                                    self:refreshHome()
                                 else
                                     UIManager:show(InfoMessage:new{
                                         text = _("Erro ao baixar pacote:\n\n") .. asText(ok_p and res or ok_res),

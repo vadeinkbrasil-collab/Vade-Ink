@@ -6,7 +6,7 @@
 
 **Vade Mecum brasileiro offline e otimizado para leitores E-Ink (Kindle, Kobo e KOReader)**, com download direto das leis oficiais do Portal da Legislação do Planalto via Wi-Fi, busca numérica instantânea por artigo e módulo didático de **Explicação, Exemplos Práticos e Flashcards** carregado via JSON.
 
-> **Versão atual do plugin:** `0.5.4` · **Resolução-base calibrada:** `1072 × 1448` (Kindle Paperwhite 4, com escala proporcional para outras telas KOReader)
+> **Versão atual do plugin:** `0.6.0` · **Resolução-base calibrada:** `1072 × 1448` (Kindle Paperwhite 4, com escala proporcional para outras telas KOReader)
 
 ---
 
@@ -35,13 +35,15 @@
   - **CDC** (`br:cdc:1990`) — Código de Defesa do Consumidor
   - **CTB** (`br:ctb:1997`) — Código de Trânsito Brasileiro
 - **Download direto pelo Wi-Fi do leitor:** baixa o HTML oficial direto de `planalto.gov.br`, converte `CP1252 → UTF-8`, remove dispositivos revogados/tachados (`<strike>`, `<s>`, `<del>`) e indexa artigos e ADCT em Lua puro (sem depender do PC).
-- **Teclado numérico dedicado:** sugestões inteligentes de prefixo aparecem apenas após começar a digitar o número do artigo, com prévia do texto e atalho direto `ABRIR ART. X`.
-- **Consulta rápida, Busca Textual, Favoritos e Histórico:** retome o último artigo lido em 1 toque na tela inicial.
+- **Teclado numérico dedicado:** antes de digitar, oferece atalhos de **Sumário** (Títulos/Capítulos), **Artigos com Estudo** e **Buscar na lei** (sem listar artigos antecipadamente); ao digitar, exibe sugestões de prefixo, prévia e `ABRIR ART. X`.
+- **Leitor com ajuste de fonte (`A-` / `A+`) e Notas Pessoais:** ajuste rápido da tipografia (`17pt`–`31pt`) e anotações próprias por artigo salvas separadamente do texto oficial.
+- **Consulta rápida, Busca Textual, Favoritos e Histórico:** retome o último artigo lido em 1 toque na tela inicial e pesquise também nos resumos de estudo.
 - **Modo Explicação & Estudo (3 abas):**
   1. **Explicação:** card `EM RESUMO` + regra geral, pontos-chave e pegadinhas de prova.
   2. **Exemplo:** cenários concretos com aplicação prática.
   3. **Fixação:** flashcards interativos com resposta oculta e botão `REVELAR RESPOSTA`.
-- **Pacotes de estudo remotos em JSON (sem servidor/banco):** sincroniza diretamente com o repositório de estudos [`vadeinkbrasil-collab/study-repo-template`](https://github.com/vadeinkbrasil-collab/study-repo-template) (ou qualquer URL personalizada em **⚙ Ajustes**).
+  - Navegação inteligente entre artigos comentados (`◀ Estudo Anterior` / `Próximo Estudo ▶`).
+- **Pacotes de estudo remotos em JSON (sem servidor/banco):** sincronize todas as leis em 1 toque (`↻ Baixar / atualizar todos os pacotes`) direto de [`vadeinkbrasil-collab/study-repo-template`](https://github.com/vadeinkbrasil-collab/study-repo-template) (ou qualquer URL em **⚙ Ajustes**).
 
 ---
 

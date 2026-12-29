@@ -1,8 +1,11 @@
-# LegisBrasil 0.5.4 — VadeInk (Correção da Tela de Estudo)
+# LegisBrasil 0.6.0 — VadeInk (Estudo em Lote, Sumário, Notas e Fonte Ajustável)
 
-## O que mudou na versão 0.5.4
-- **Correção crítica na tela de Estudo (`StudyScreen`):** adicionado `Widgets.makeCardButton` em `legisbrasil_widgets.lua`, corrigindo o crash ao abrir **Explicação & Estudo**, além de corrigir o rodapé da aba **Fixação** quando um artigo ainda não possui questões cadastradas.
-- Mantém todas as novidades da v0.5.3: repositório de estudos pré-configurado (`study-repo-template`), logo **VadeInk** em PNG no cabeçalho, confirmação ao sair no `✕` com *Não perguntar novamente*, Modo Explicação & Estudo com 3 abas + Flashcard e download oficial do Planalto via Wi-Fi.
+## Novidades da versão 0.6.0
+- **Sincronização em lote dos pacotes de estudo:** novo botão **"↻ Baixar / atualizar todos os pacotes"** com detecção de versão (`v1 → v2`) no menu de estudos.
+- **Sumário de Títulos/Capítulos + Lista de Artigos com Estudo + Busca na Lei:** atalhos rápidos no teclado numérico (mantendo os artigos ocultos até digitar).
+- **Barra de ferramentas no Leitor (`A-`, `A+`, `Nota`):** ajuste instantâneo do tamanho da fonte e anotações pessoais por artigo preservadas entre atualizações do Planalto.
+- **Navegação inteligente no Modo Estudo:** os botões `◀ Estudo Anterior` e `Próximo Estudo ▶` saltam diretamente entre artigos com conteúdo didático disponível.
+- **Contadores na grade inicial:** cada norma instalada exibe a quantidade de artigos offline e de estudos disponíveis.
 
 ## Instalação no Kindle
 1. Conecte o Kindle por USB.

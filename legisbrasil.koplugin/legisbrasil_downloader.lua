@@ -216,7 +216,7 @@ function Downloader.fetchStudyManifest(storage)
     return true, decoded, base_url
 end
 
-function Downloader.downloadStudyPack(storage, slug, pack_url)
+function Downloader.downloadStudyPack(storage, slug, pack_url, skip_reload)
     local clean_slug = Storage.asText(slug):gsub("[^%w_%-]", "")
     if clean_slug == "" then
         return false, "Identificador de pacote inválido."
@@ -263,11 +263,55 @@ function Downloader.downloadStudyPack(storage, slug, pack_url)
         return false, err_w
     end
 
-    storage:reload()
+    if not skip_reload then
+        storage:reload()
+    end
     return true, {
         slug = clean_slug,
         article_count = count,
-        version = decoded.version or 1,
+        version = tonumber(decoded.version) or 1,
+    }
+end
+
+function Downloader.downloadAllStudyPacks(storage, force)
+    local ok_m, manifest_or_err = Downloader.fetchStudyManifest(storage)
+    if not ok_m then
+        return false, manifest_or_err
+    end
+
+    local updated, unchanged, failed = 0, 0, {}
+    local packs = type(manifest_or_err.packs) == "table" and manifest_or_err.packs or {}
+    for idx, pack in ipairs(packs) do
+        if type(pack) == "table" then
+            local slug = Storage.asText(pack.slug)
+            local norm_id = Storage.asText(pack.norm_id)
+            local pack_url = Storage.asText(pack.url)
+            local remote_ver = tonumber(pack.version) or 1
+            local remote_count = tonumber(pack.article_count) or 0
+            local norm = storage:findNormById(norm_id)
+            local local_pack = norm and type(norm._study_pack) == "table" and norm._study_pack or nil
+            local local_ver = local_pack and (tonumber(local_pack.version) or 1) or 0
+            local local_count = norm and (tonumber(norm._study_count) or 0) or 0
+
+            if not force and local_pack and local_ver >= remote_ver and local_count >= remote_count then
+                unchanged = unchanged + 1
+            else
+                local ok_p, res = Downloader.downloadStudyPack(storage, slug, pack_url, true)
+                if ok_p then
+                    updated = updated + 1
+                else
+                    table.insert(failed, Storage.asText(pack.title, slug) .. ": " .. Storage.asText(res))
+                end
+            end
+        end
+    end
+
+    storage:reload()
+    return true, {
+        updated = updated,
+        unchanged = unchanged,
+        failed = failed,
+        total = #packs,
     }
 end
 

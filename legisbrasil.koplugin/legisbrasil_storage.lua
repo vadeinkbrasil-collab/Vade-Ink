@@ -5,8 +5,9 @@ local util = require("util")
 
 local Storage = {}
 Storage.__index = Storage
-Storage.VERSION = "0.5.4"
+Storage.VERSION = "0.6.0"
 Storage.MAX_HISTORY = 20
+Storage.DEFAULT_FONT_SIZE = 23
 Storage.DEFAULT_STUDY_REPO = "https://github.com/vadeinkbrasil-collab/study-repo-template"
 local LEGACY_EMPTY_STUDY_REPO = "https://github.com/vadeinkbrasil-collab/Vade-Ink"
 
@@ -165,6 +166,15 @@ function Storage:loadPreferences()
 
     local history = self.settings:readSetting("history", nil)
     self.history = type(history) == "table" and history or {}
+
+    local font_size = tonumber(self.settings:readSetting("reader_font_size", Storage.DEFAULT_FONT_SIZE))
+    if not font_size or font_size < 17 or font_size > 31 then
+        font_size = Storage.DEFAULT_FONT_SIZE
+    end
+    self.reader_font_size = font_size
+
+    local notes = self.settings:readSetting("notes", nil)
+    self.notes = type(notes) == "table" and notes or {}
 end
 
 function Storage:flush()
@@ -176,7 +186,45 @@ function Storage:flush()
     self.settings:saveSetting("tracked_norms", self.tracked_norms)
     self.settings:saveSetting("favorites", self.favorites)
     self.settings:saveSetting("history", self.history)
+    self.settings:saveSetting("reader_font_size", self.reader_font_size)
+    self.settings:saveSetting("notes", self.notes)
     self.settings:flush()
+end
+
+function Storage:adjustReaderFontSize(delta)
+    local cur = tonumber(self.reader_font_size) or Storage.DEFAULT_FONT_SIZE
+    local nxt = math.max(17, math.min(31, cur + (tonumber(delta) or 0)))
+    if nxt ~= cur then
+        self.reader_font_size = nxt
+        self:flush()
+    end
+    return self.reader_font_size
+end
+
+local function noteKey(norm_id, number)
+    return Storage.asText(norm_id) .. "#" .. Storage.asText(number)
+end
+
+function Storage:getNote(norm_id, number)
+    if type(self.notes) ~= "table" then return "" end
+    return Storage.asText(self.notes[noteKey(norm_id, number)])
+end
+
+function Storage:hasNote(norm_id, number)
+    return self:getNote(norm_id, number) ~= ""
+end
+
+function Storage:setNote(norm_id, number, text)
+    if type(self.notes) ~= "table" then self.notes = {} end
+    local cleaned = Storage.asText(text):gsub("^%s+", ""):gsub("%s+$", "")
+    local key = noteKey(norm_id, number)
+    if cleaned == "" then
+        self.notes[key] = nil
+    else
+        self.notes[key] = cleaned
+    end
+    self:flush()
+    return cleaned ~= ""
 end
 
 function Storage:setConfirmExit(enabled)
@@ -389,40 +437,83 @@ function Storage:getArticleMatches(norm, digits)
     return exact, prefix
 end
 
-function Storage:search(query, limit)
+function Storage:getStudyArticles(norm)
+    local out = {}
+    local articles = type(norm) == "table" and type(norm.articles) == "table" and norm.articles or {}
+    for idx, article in ipairs(articles) do
+        if type(article) == "table" and Storage.hasEducation(article) then
+            table.insert(out, article)
+        end
+    end
+    return out
+end
+
+function Storage:getNormSections(norm)
+    local sections = {}
+    local articles = type(norm) == "table" and type(norm.articles) == "table" and norm.articles or {}
+    local current_title = nil
+    local current_entry = nil
+    for idx, article in ipairs(articles) do
+        if type(article) == "table" then
+            local sec = Storage.asText(article.section):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+            if sec ~= "" then
+                if sec ~= current_title then
+                    current_title = sec
+                    current_entry = {
+                        title = sec,
+                        first_article = article,
+                        count = 1,
+                    }
+                    table.insert(sections, current_entry)
+                elseif current_entry then
+                    current_entry.count = current_entry.count + 1
+                end
+            end
+        end
+    end
+    return sections
+end
+
+function Storage:search(query, limit, norm_filter_id)
     local q = Storage.normalize(query):gsub("^%s+", ""):gsub("%s+$", "")
     if q == "" then return {} end
-    limit = limit or 35
+    limit = limit or 60
     local results = {}
     local q_digits = q:gsub("%D", "")
+    local filter_id = Storage.asText(norm_filter_id)
 
     for idx, norm in ipairs(self:getInstalledNorms()) do
-        local norm_title = Storage.asText(norm.short_title ~= nil and norm.short_title or norm.title)
-        local norm_match = Storage.normalize(norm.title):find(q, 1, true) ~= nil
-        for art_idx, article in ipairs(norm.articles or {}) do
-            if type(article) == "table" then
-                local num = Storage.getArticleNumber(article)
-                local label = Storage.asText(article.label)
-                local section = Storage.asText(article.section)
-                local text = Storage.asText(article.text)
-                local matched = false
-                if q_digits ~= "" and q == q_digits and num == q_digits then
-                    matched = true
-                elseif Storage.normalize(label):find(q, 1, true)
-                    or Storage.normalize(section):find(q, 1, true)
-                    or Storage.normalize(text):find(q, 1, true)
-                    or (norm_match and art_idx <= 3) then
-                    matched = true
-                end
-                if matched then
-                    table.insert(results, {
-                        norm = norm,
-                        norm_title = norm_title,
-                        article = article,
-                        number = num,
-                    })
-                    if #results >= limit then
-                        return results
+        if filter_id == "" or Storage.asText(norm.id) == filter_id then
+            local norm_title = Storage.asText(norm.short_title ~= nil and norm.short_title or norm.title)
+            local norm_match = Storage.normalize(norm.title):find(q, 1, true) ~= nil
+            for art_idx, article in ipairs(norm.articles or {}) do
+                if type(article) == "table" then
+                    local num = Storage.getArticleNumber(article)
+                    local label = Storage.asText(article.label)
+                    local section = Storage.asText(article.section)
+                    local text = Storage.asText(article.text)
+                    local edu = Storage.getEducation(article)
+                    local edu_summary = edu and Storage.asText(edu.summary) or ""
+                    local matched = false
+                    if q_digits ~= "" and q == q_digits and num == q_digits then
+                        matched = true
+                    elseif Storage.normalize(label):find(q, 1, true)
+                        or Storage.normalize(section):find(q, 1, true)
+                        or Storage.normalize(text):find(q, 1, true)
+                        or (edu_summary ~= "" and Storage.normalize(edu_summary):find(q, 1, true) ~= nil)
+                        or (norm_match and art_idx <= 3) then
+                        matched = true
+                    end
+                    if matched then
+                        table.insert(results, {
+                            norm = norm,
+                            norm_title = norm_title,
+                            article = article,
+                            number = num,
+                        })
+                        if #results >= limit then
+                            return results
+                        end
                     end
                 end
             end
